@@ -3,67 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>New Voices · Hello World</title>
+  <title>NewVoices AI · Hello World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b1020;
-      --card: rgba(255, 255, 255, 0.06);
-      --accent: #7c5cff;
-      --accent-2: #22d3ee;
-      --text: #f4f6ff;
-      --muted: #a2a2c0;
+      /* NewVoices AI brand — foundation */
+      --ink: #16181A;
+      --white: #FFFFFF;
+      --slate: #6B7280;
+      --steel: #AEB4B9;
+      --mist: #E6E9EA;
+      --cloud: #F4F6F6;
+      /* Voice spectrum accents */
+      --mint: #57BF94;
+      --sky: #159CBD;
+      --amber: #F9B233;
+      /* Dark card surface */
+      --dark: #0C0D0F;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: var(--text);
-      background: radial-gradient(1200px 600px at 20% -10%, #1b2350 0%, transparent 60%),
-                  radial-gradient(900px 500px at 100% 110%, #14324a 0%, transparent 55%),
-                  var(--bg);
-      padding: 2rem;
-      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      font-family: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      /* Airy white with soft spectrum glows */
+      background:
+        radial-gradient(900px 500px at 12% -10%, rgba(21, 156, 189, 0.07), transparent 60%),
+        radial-gradient(800px 480px at 105% 12%, rgba(87, 191, 148, 0.09), transparent 55%),
+        radial-gradient(700px 420px at 50% 115%, rgba(249, 178, 51, 0.05), transparent 60%),
+        var(--white);
+      padding: 2.5rem 1rem 3rem;
+      overflow-x: hidden;
+      line-height: 1.55;
     }
+
+    /* Light card — white surface, 18px radius, Mist border, subtle shadow */
     .card {
       width: min(680px, 100%);
-      background: var(--card);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 24px;
+      background: var(--white);
+      border: 1px solid var(--mist);
+      border-radius: 18px;
       padding: 3rem 2.5rem;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 32px rgba(22, 24, 26, 0.06);
       text-align: center;
     }
-    .badge {
-      display: inline-block;
-      font-size: 0.8rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      padding: 0.4rem 1rem;
-      margin-bottom: 1.75rem;
+
+    .logo {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      margin-bottom: 1.6rem;
     }
-    h1 {
-      font-size: clamp(1.6rem, 4.5vw, 2.6rem);
-      line-height: 1.25;
+    .logo svg { height: 28px; width: auto; align-self: center; display: block; }
+    .logo-word {
+      font-size: 1.55rem;
       font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1;
+    }
+    .logo-word sup {
+      font-size: 0.5em;
+      font-weight: 800;
+      margin-left: 0.12em;
+      color: var(--ink);
+    }
+
+    .overline {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--slate);
+      margin-bottom: 0.9rem;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 4.6vw, 2.875rem);
+      line-height: 1.08;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       margin-bottom: 1rem;
     }
+    /* Signature gradient — Sky → Mint at 90° */
     .flow {
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      background: linear-gradient(90deg, var(--sky), var(--mint));
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     p.sub {
-      color: var(--muted);
-      font-size: 1.05rem;
+      color: var(--slate);
+      font-size: 17px;
+      line-height: 27px;
       margin-top: 0.5rem;
     }
+
     .pipeline {
       display: flex;
       align-items: center;
@@ -71,40 +113,115 @@
       gap: 0.75rem;
       flex-wrap: wrap;
       margin-top: 2rem;
-      font-weight: 600;
+      font-weight: 700;
     }
     .step {
-      padding: 0.6rem 1.1rem;
+      padding: 0.65rem 1.4rem;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--cloud);
+      border: 1px solid var(--mist);
+      color: var(--ink);
     }
-    .arrow { color: var(--accent-2); font-size: 1.3rem; }
+    .arrow { color: var(--sky); font-size: 1.25rem; }
+
     .status {
       margin-top: 2rem;
       display: inline-flex;
       align-items: center;
       gap: 0.55rem;
-      color: #34d399;
-      font-weight: 600;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 15px;
     }
     .dot {
       width: 10px; height: 10px; border-radius: 50%;
-      background: #34d399;
-      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+      background: var(--mint);
+      box-shadow: 0 0 0 0 rgba(87, 191, 148, 0.6);
       animation: pulse 1.8s infinite;
     }
     @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); }
-      70% { box-shadow: 0 0 0 12px rgba(52, 211, 153, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(87, 191, 148, 0.55); }
+      70% { box-shadow: 0 0 0 12px rgba(87, 191, 148, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(87, 191, 148, 0); }
+    }
+
+    /* ---------- Game: dark card with glowing accent line ---------- */
+    .game-card {
+      position: relative;
+      width: min(680px, 100%);
+      background: var(--dark);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      padding: 2.2rem 1.5rem 1.6rem;
+      box-shadow: 0 18px 44px rgba(22, 24, 26, 0.22);
+      text-align: center;
+      overflow: hidden;
+    }
+    .game-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--sky), var(--mint));
+      box-shadow: 0 0 18px rgba(87, 191, 148, 0.55);
+    }
+    .game-card h2 {
+      font-size: 30px;
+      line-height: 36px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.01em;
+    }
+    .game-card p.hint {
+      color: var(--steel);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      margin: 0.5rem 0 1.3rem;
+    }
+    .game-card p.hint kbd {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 0.1rem 0.45rem;
+      font-size: 0.85em;
+      color: var(--white);
+    }
+    #game {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 420 / 560;
+      display: block;
+      margin: 0 auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--dark);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
   <main class="card">
-    <span class="badge">New Voices</span>
-    <h1>The <span class="flow">New Voices Claude→GitHub→Vercel workflow is live</span></h1>
+    <span class="logo" aria-label="NewVoices AI">
+      <!-- Voicemark: five rounded bars — black, mint, sky, amber, steel -->
+      <svg viewBox="0 0 98 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="0"  y="32" width="14" height="36" rx="7" fill="#16181A"/>
+        <rect x="21" y="2"  width="14" height="96" rx="7" fill="#57BF94"/>
+        <rect x="42" y="16" width="14" height="68" rx="7" fill="#159CBD"/>
+        <rect x="63" y="28" width="14" height="44" rx="7" fill="#F9B233"/>
+        <rect x="84" y="37" width="14" height="26" rx="7" fill="#AEB4B9"/>
+      </svg>
+      <span class="logo-word">NewVoices<sup>AI</sup></span>
+    </span>
+
+    <span class="overline">Hello World</span>
+    <h1>The <span class="flow">Claude → GitHub → Vercel</span> workflow is live</h1>
     <p class="sub">A hello-world app, built by Claude, shipped through GitHub, and deployed on Vercel.</p>
 
     <div class="pipeline">
@@ -117,5 +234,426 @@
 
     <div class="status"><span class="dot"></span> Deployment live</div>
   </main>
+
+  <section class="game-card">
+    <h2><span class="flow">Flappy Voices</span></h2>
+    <p class="hint">Press <kbd>Space</kbd> or tap the board to flap. Guide the voicemark through the bars.</p>
+    <canvas id="game" width="420" height="560" aria-label="Flappy Voices game"></canvas>
+  </section>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // roundRect fallback for older browsers
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        r = Math.min(typeof r === 'number' ? r : (Array.isArray(r) ? r[0] : 0), w / 2, h / 2);
+        this.moveTo(x + r, y);
+        this.arcTo(x + w, y, x + w, y + h, r);
+        this.arcTo(x + w, y + h, x, y + h, r);
+        this.arcTo(x, y + h, x, y, r);
+        this.arcTo(x, y, x + w, y, r);
+        this.closePath();
+        return this;
+      };
+    }
+
+    var canvas = document.getElementById('game');
+    var ctx = canvas.getContext('2d');
+
+    // Logical size — canvas is scaled by CSS + devicePixelRatio
+    var W = 420, H = 560;
+    var FLOOR_Y = H - 46;
+
+    // Brand palette
+    var INK = '#16181A', DARK = '#0C0D0F', STEEL = '#AEB4B9', SLATE = '#6B7280';
+    var MINT = '#57BF94', SKY = '#159CBD', AMBER = '#F9B233';
+    var FONT = '"Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+    // Physics / tuning
+    var GRAVITY = 1500;
+    var FLAP_VY = -430;
+    var MAX_VY = 700;
+    var PIPE_W = 64;
+    var PIPE_GAP = 168;
+    var PIPE_SPACING = 235;
+    var SPEED = 150;
+    var BIRD_X = 108;
+    var BIRD_SIZE = 46;   // white chip size
+    var BIRD_R = 20;      // collision radius
+
+    // Voicemark bars: [x, y, height] in a 98×100 box, width 14, radius 7
+    var VOICEMARK = [
+      [0, 32, 36], [21, 2, 96], [42, 16, 68], [63, 28, 44], [84, 37, 26]
+    ];
+    var BAR_COLORS = [INK, MINT, SKY, AMBER, STEEL];
+    var PIPE_COLORS = [MINT, SKY, AMBER];
+
+    var state = 'ready';  // 'ready' | 'play' | 'over'
+    var birdY = H * 0.45, birdVY = 0, birdRot = 0;
+    var pipes = [];       // {x, gapY, color, scored}
+    var score = 0;
+    var best = 0;
+    try { best = parseInt(localStorage.getItem('nv-flappy-best'), 10) || 0; } catch (e) {}
+    var overAt = 0;
+    var elapsed = 0;
+
+    // Faint drifting dots (luminous specks)
+    var specks = [];
+    for (var i = 0; i < 34; i++) {
+      specks.push({
+        x: Math.random() * W,
+        y: Math.random() * (FLOOR_Y - 20),
+        r: 0.6 + Math.random() * 1.4,
+        sp: 8 + Math.random() * 20
+      });
+    }
+
+    function fitCanvas() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    fitCanvas();
+    window.addEventListener('resize', fitCanvas);
+
+    function reset() {
+      birdY = H * 0.45; birdVY = 0; birdRot = 0;
+      pipes = []; score = 0;
+      state = 'ready';
+    }
+
+    function die() {
+      state = 'over';
+      overAt = performance.now();
+      if (score > best) {
+        best = score;
+        try { localStorage.setItem('nv-flappy-best', String(best)); } catch (e) {}
+      }
+    }
+
+    function flap() {
+      if (state === 'ready') {
+        state = 'play';
+        birdVY = FLAP_VY;
+      } else if (state === 'play') {
+        birdVY = FLAP_VY;
+      } else if (state === 'over') {
+        if (performance.now() - overAt > 450) reset();
+      }
+    }
+
+    // Input: keyboard + pointer (mouse & touch)
+    window.addEventListener('keydown', function (e) {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (!e.repeat) flap();
+      }
+    });
+    canvas.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      flap();
+    });
+
+    function spawnPipes() {
+      var lastX = pipes.length ? pipes[pipes.length - 1].x : W + 40 - PIPE_SPACING;
+      while (lastX < W + 40) {
+        lastX += PIPE_SPACING;
+        var min = 80 + PIPE_GAP / 2;
+        var max = FLOOR_Y - 80 - PIPE_GAP / 2;
+        pipes.push({
+          x: lastX,
+          gapY: min + Math.random() * (max - min),
+          color: PIPE_COLORS[pipes.length % PIPE_COLORS.length],
+          scored: false
+        });
+      }
+    }
+
+    function circleRectHit(cx, cy, r, rx, ry, rw, rh) {
+      var nx = Math.max(rx, Math.min(cx, rx + rw));
+      var ny = Math.max(ry, Math.min(cy, ry + rh));
+      var dx = cx - nx, dy = cy - ny;
+      return dx * dx + dy * dy < r * r;
+    }
+
+    function update(dt) {
+      elapsed += dt;
+
+      for (var i = 0; i < specks.length; i++) {
+        var s = specks[i];
+        s.x -= s.sp * dt * (state === 'play' ? 1 : 0.4);
+        if (s.x < -2) { s.x = W + 2; s.y = Math.random() * (FLOOR_Y - 20); }
+      }
+
+      if (state === 'ready') {
+        birdY = H * 0.45 + Math.sin(elapsed * 3) * 8;
+        birdRot = 0;
+        return;
+      }
+      if (state === 'over') {
+        // let the mark fall to the floor for effect
+        if (birdY < FLOOR_Y - BIRD_SIZE / 2) {
+          birdVY = Math.min(birdVY + GRAVITY * dt, MAX_VY);
+          birdY += birdVY * dt;
+          birdRot = Math.min(birdRot + 4 * dt, 1.2);
+          if (birdY > FLOOR_Y - BIRD_SIZE / 2) birdY = FLOOR_Y - BIRD_SIZE / 2;
+        }
+        return;
+      }
+
+      // playing
+      birdVY = Math.min(birdVY + GRAVITY * dt, MAX_VY);
+      birdY += birdVY * dt;
+      if (birdY < BIRD_SIZE / 2) { birdY = BIRD_SIZE / 2; birdVY = 0; }
+      birdRot = Math.max(-0.4, Math.min(birdVY / 550, 1.1));
+
+      spawnPipes();
+      for (var j = pipes.length - 1; j >= 0; j--) {
+        var p = pipes[j];
+        p.x -= SPEED * dt;
+        if (!p.scored && p.x + PIPE_W < BIRD_X - BIRD_R) {
+          p.scored = true;
+          score++;
+        }
+        if (p.x < -PIPE_W - 20) pipes.splice(j, 1);
+      }
+
+      // collisions
+      if (birdY + BIRD_R >= FLOOR_Y) { birdY = FLOOR_Y - BIRD_SIZE / 2; die(); return; }
+      for (var k = 0; k < pipes.length; k++) {
+        var q = pipes[k];
+        var topH = q.gapY - PIPE_GAP / 2;
+        var botY = q.gapY + PIPE_GAP / 2;
+        if (circleRectHit(BIRD_X, birdY, BIRD_R, q.x, -10, PIPE_W, topH + 10) ||
+            circleRectHit(BIRD_X, birdY, BIRD_R, q.x, botY, PIPE_W, FLOOR_Y - botY)) {
+          die();
+          return;
+        }
+      }
+    }
+
+    function drawCapsule(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, w / 2);
+      ctx.fill();
+    }
+
+    function drawBird() {
+      ctx.save();
+      ctx.translate(BIRD_X, birdY);
+      ctx.rotate(birdRot);
+
+      // white chip (voicemark on white, per logo rules)
+      ctx.shadowColor = 'rgba(0,0,0,0.5)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.roundRect(-BIRD_SIZE / 2, -BIRD_SIZE / 2, BIRD_SIZE, BIRD_SIZE, 12);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+
+      // voicemark bars (98×100 box scaled into the chip)
+      var iw = BIRD_SIZE * 0.64;
+      var sc = iw / 98;
+      ctx.translate(-iw / 2, -(100 * sc) / 2);
+      ctx.scale(sc, sc);
+      for (var i = 0; i < VOICEMARK.length; i++) {
+        drawCapsule(VOICEMARK[i][0], VOICEMARK[i][1], 14, VOICEMARK[i][2], BAR_COLORS[i]);
+      }
+      ctx.restore();
+    }
+
+    function drawPipes() {
+      for (var i = 0; i < pipes.length; i++) {
+        var p = pipes[i];
+        var topH = p.gapY - PIPE_GAP / 2;
+        var botY = p.gapY + PIPE_GAP / 2;
+
+        ctx.save();
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = p.color;
+        // top bar body + cap (rounded, echoing the voicemark)
+        ctx.beginPath();
+        ctx.roundRect(p.x, -14, PIPE_W, topH + 14, 10);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(p.x - 5, topH - 20, PIPE_W + 10, 20, 8);
+        ctx.fill();
+        // bottom bar body + cap
+        ctx.beginPath();
+        ctx.roundRect(p.x, botY, PIPE_W, FLOOR_Y - botY + 14, 10);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(p.x - 5, botY, PIPE_W + 10, 20, 8);
+        ctx.fill();
+        ctx.restore();
+
+        // subtle highlight stripe
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(p.x + 8, -14, 8, topH + 14);
+        ctx.fillRect(p.x + 8, botY, 8, FLOOR_Y - botY + 14);
+      }
+    }
+
+    // Luminous line-waves on the dark surface (brand imagery direction)
+    function drawWaves() {
+      var waves = [
+        { color: 'rgba(21, 156, 189, 0.16)',  amp: 14, len: 190, yBase: H * 0.30, drift: 26 },
+        { color: 'rgba(87, 191, 148, 0.14)',  amp: 18, len: 240, yBase: H * 0.55, drift: 18 },
+        { color: 'rgba(249, 178, 51, 0.10)',  amp: 11, len: 160, yBase: H * 0.76, drift: 32 }
+      ];
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (var w = 0; w < waves.length; w++) {
+        var wv = waves[w];
+        ctx.strokeStyle = wv.color;
+        ctx.beginPath();
+        for (var x = -10; x <= W + 10; x += 12) {
+          var y = wv.yBase + Math.sin((x + elapsed * wv.drift) / wv.len * Math.PI * 2) * wv.amp;
+          if (x === -10) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    }
+
+    function drawBackground() {
+      ctx.fillStyle = DARK;
+      ctx.fillRect(0, 0, W, H);
+
+      // soft spectrum glows
+      var g1 = ctx.createRadialGradient(W * 0.2, -40, 0, W * 0.2, -40, 320);
+      g1.addColorStop(0, 'rgba(21, 156, 189, 0.14)');
+      g1.addColorStop(1, 'rgba(21, 156, 189, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, W, H);
+      var g2 = ctx.createRadialGradient(W * 0.9, H * 0.9, 0, W * 0.9, H * 0.9, 300);
+      g2.addColorStop(0, 'rgba(87, 191, 148, 0.12)');
+      g2.addColorStop(1, 'rgba(87, 191, 148, 0)');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, W, H);
+
+      drawWaves();
+
+      ctx.fillStyle = STEEL;
+      for (var i = 0; i < specks.length; i++) {
+        var s = specks[i];
+        ctx.globalAlpha = 0.10 + (s.r - 0.6) * 0.12;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawGround() {
+      ctx.fillStyle = '#101214';
+      ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
+
+      // glowing Sky → Mint accent line
+      var g = ctx.createLinearGradient(0, 0, W, 0);
+      g.addColorStop(0, SKY);
+      g.addColorStop(1, MINT);
+      ctx.save();
+      ctx.shadowColor = 'rgba(87, 191, 148, 0.7)';
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = g;
+      ctx.fillRect(0, FLOOR_Y, W, 2);
+      ctx.restore();
+
+      // moving ticks for a sense of speed
+      ctx.fillStyle = 'rgba(174, 180, 185, 0.22)';
+      var offset = (elapsed * (state === 'play' ? SPEED : SPEED * 0.4)) % 34;
+      for (var x = -offset; x < W; x += 34) {
+        ctx.fillRect(x, FLOOR_Y + 18, 16, 3);
+      }
+    }
+
+    function text(str, x, y, size, weight, color, align) {
+      ctx.fillStyle = color;
+      ctx.font = weight + ' ' + size + 'px ' + FONT;
+      ctx.textAlign = align || 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(str, x, y);
+    }
+
+    function gradientTitle(str, x, y, size) {
+      ctx.font = '800 ' + size + 'px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      var w = ctx.measureText(str).width;
+      var g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+      g.addColorStop(0, SKY);
+      g.addColorStop(1, MINT);
+      ctx.fillStyle = g;
+      ctx.fillText(str, x, y);
+    }
+
+    function drawHUD() {
+      if (state === 'play') {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.65)';
+        ctx.shadowBlur = 8;
+        text(String(score), W / 2, 64, 52, '800', '#FFFFFF');
+        ctx.restore();
+      } else if (state === 'ready') {
+        gradientTitle('Flappy Voices', W / 2, H * 0.22, 32);
+        if (best > 0) text('Best ' + best, W / 2, H * 0.22 + 34, 15, '500', STEEL);
+        ctx.globalAlpha = 0.7 + Math.sin(elapsed * 4) * 0.3;
+        text('Tap or press Space to start', W / 2, H * 0.62, 17, '500', STEEL);
+        ctx.globalAlpha = 1;
+      } else if (state === 'over') {
+        ctx.fillStyle = 'rgba(12, 13, 15, 0.88)';
+        ctx.beginPath();
+        ctx.roundRect(W / 2 - 130, H / 2 - 110, 260, 200, 18);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        // glowing accent line on the panel, echoing the dark card style
+        var g = ctx.createLinearGradient(W / 2 - 130, 0, W / 2 + 130, 0);
+        g.addColorStop(0, SKY);
+        g.addColorStop(1, MINT);
+        ctx.fillStyle = g;
+        ctx.fillRect(W / 2 - 110, H / 2 - 110, 220, 2);
+
+        text('Game over', W / 2, H / 2 - 68, 26, '700', '#FFFFFF');
+        text('Score', W / 2 - 60, H / 2 - 18, 14, '500', STEEL);
+        text(String(score), W / 2 - 60, H / 2 + 14, 34, '800', '#FFFFFF');
+        text('Best', W / 2 + 60, H / 2 - 18, 14, '500', STEEL);
+        text(String(best), W / 2 + 60, H / 2 + 14, 34, '800', AMBER);
+        if (performance.now() - overAt > 450) {
+          ctx.globalAlpha = 0.7 + Math.sin(elapsed * 4) * 0.3;
+          text('Tap or press Space to retry', W / 2, H / 2 + 62, 15, '500', STEEL);
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+
+    function draw() {
+      drawBackground();
+      drawPipes();
+      drawGround();
+      drawBird();
+      drawHUD();
+    }
+
+    var last = performance.now();
+    function frame(now) {
+      var dt = Math.min((now - last) / 1000, 0.033);
+      last = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+  </script>
 </body>
 </html>

@@ -189,6 +189,60 @@
       font-size: 0.85em;
       color: var(--white);
     }
+    .mute-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      color: var(--steel);
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+    .mute-btn:hover { background: rgba(255, 255, 255, 0.13); color: var(--white); }
+    .mute-btn svg { width: 20px; height: 20px; display: block; }
+    #fs { right: 62px; }
+
+    /* Fullscreen: native */
+    .game-card:fullscreen {
+      border-radius: 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem;
+    }
+    .game-card:fullscreen #game {
+      width: min(94vw, calc((100vh - 150px) * 0.75));
+      max-width: none;
+    }
+    /* Fullscreen: fallback for browsers without the Fullscreen API (iOS Safari) */
+    .game-card.fs-fallback {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      width: 100%;
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem;
+    }
+    .game-card.fs-fallback #game {
+      width: min(94vw, calc((100vh - 150px) * 0.75));
+      max-width: none;
+    }
     #game {
       width: 100%;
       max-width: 420px;
@@ -236,6 +290,20 @@
   </main>
 
   <section class="game-card">
+    <button class="mute-btn" id="mute" type="button" aria-label="Mute sound" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5v14l-4.2-3.5H4.5A1.5 1.5 0 0 1 3 14v-4a1.5 1.5 0 0 1 1.5-1.5h2.3L11 5z"/>
+        <path class="ic-on" d="M14.5 9.7a3.5 3.5 0 0 1 0 4.6"/>
+        <path class="ic-on" d="M17 7.5a7 7 0 0 1 0 9"/>
+        <path class="ic-off" d="M15 9.8l4.4 4.4M19.4 9.8L15 14.2" style="display:none"/>
+      </svg>
+    </button>
+    <button class="mute-btn" id="fs" type="button" aria-label="Enter fullscreen" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="fs-ex" d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>
+        <path class="fs-in" d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5" style="display:none"/>
+      </svg>
+    </button>
     <h2><span class="flow">Flappy Voices</span></h2>
     <p class="hint">Press <kbd>Space</kbd> or tap the board to flap. Guide the voicemark through the bars.</p>
     <canvas id="game" width="420" height="560" aria-label="Flappy Voices game"></canvas>
@@ -298,6 +366,7 @@
     try { best = parseInt(localStorage.getItem('nv-flappy-best'), 10) || 0; } catch (e) {}
     var overAt = 0;
     var elapsed = 0;
+    var groundOff = 0;
 
     // Faint drifting dots (luminous specks)
     var specks = [];
@@ -319,6 +388,120 @@
     fitCanvas();
     window.addEventListener('resize', fitCanvas);
 
+    // ---------- Audio (Web Audio API, fully synthesized — no assets) ----------
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var actx = null, master = null, musicGain = null, sfxGain = null, musicTimer = null;
+    var muted = false;
+    try { muted = localStorage.getItem('nv-flappy-muted') === '1'; } catch (e) {}
+    var seqPos = 0, nextNoteTime = 0;
+
+    function mf(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+    // Dance of the Sugar Plum Fairy (Tchaikovsky, The Nutcracker — public
+    // domain), simplified celesta theme. [midi note, length in eighths]
+    var EIGHTH = 0.3;
+    var PHRASE_A  = [[71,1],[79,1],[78,1],[76,1],[75,1],[76,1],[78,1],[75,1]];
+    var PHRASE_A2 = [[71,1],[79,1],[78,1],[76,1],[75,1],[76,1],[71,2]];
+    var PHRASE_B  = [[76,1],[75,1],[76,1],[77,1],[78,1],[79,1],[71,2]];
+    var MELODY = PHRASE_A.concat(PHRASE_A2, PHRASE_B, PHRASE_A2);
+    var EVENTS = [], LOOP_LEN = 0;
+    for (var mi = 0; mi < MELODY.length; mi++) {
+      EVENTS.push({ at: LOOP_LEN, m: MELODY[mi][0], dur: MELODY[mi][1] });
+      LOOP_LEN += MELODY[mi][1];
+    }
+
+    function ensureAudio() {
+      if (!AC) return;
+      if (!actx) {
+        actx = new AC();
+        master = actx.createGain();
+        master.gain.value = muted ? 0 : 1;
+        master.connect(actx.destination);
+        musicGain = actx.createGain();
+        musicGain.gain.value = 0.11;
+        musicGain.connect(master);
+        sfxGain = actx.createGain();
+        sfxGain.gain.value = 0.3;
+        sfxGain.connect(master);
+      }
+      if (actx.state === 'suspended') actx.resume();
+      startMusic();
+    }
+
+    // Celesta-style pluck: sine + bright 4th-harmonic shimmer, fast decay
+    function celesta(m, t, dur, vel, dest) {
+      var o1 = actx.createOscillator(), o2 = actx.createOscillator();
+      var g = actx.createGain(), g2 = actx.createGain();
+      o1.type = 'sine'; o1.frequency.value = mf(m);
+      o2.type = 'sine'; o2.frequency.value = mf(m) * 4;
+      g2.gain.value = 0.22;
+      o1.connect(g); o2.connect(g2); g2.connect(g);
+      g.connect(dest || musicGain);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vel, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o1.start(t); o2.start(t);
+      o1.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+    }
+
+    function bassPluck(m, t) {
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle'; o.frequency.value = mf(m);
+      o.connect(g); g.connect(musicGain);
+      g.gain.setValueAtTime(0.16, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      o.start(t); o.stop(t + 0.2);
+    }
+
+    // Lookahead sequencer: schedules a beat ahead on the audio clock
+    function startMusic() {
+      if (musicTimer || !actx) return;
+      seqPos = 0;
+      nextNoteTime = actx.currentTime + 0.1;
+      musicTimer = setInterval(function () {
+        while (nextNoteTime < actx.currentTime + 0.35) {
+          var step = seqPos % LOOP_LEN;
+          for (var i = 0; i < EVENTS.length; i++) {
+            if (EVENTS[i].at === step) {
+              celesta(EVENTS[i].m, nextNoteTime, EVENTS[i].dur * EIGHTH * 0.85, 0.5);
+            }
+          }
+          bassPluck(step % 2 === 0 ? 40 : 47, nextNoteTime); // E2/B2 pizzicato
+          seqPos++;
+          nextNoteTime += EIGHTH;
+        }
+      }, 90);
+    }
+
+    function blip(f0, f1, dur, type, vol) {
+      if (!actx) return;
+      var t = actx.currentTime;
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(sfxGain);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+
+    function flapSfx()  { blip(500, 950, 0.09, 'sine', 0.5); }
+    function scoreSfx() { blip(1046, 1568, 0.12, 'sine', 0.3); }
+    function dieSfx()   { blip(320, 70, 0.4, 'sawtooth', 0.5); }
+    function restartSfx() {
+      if (!actx) return;
+      var notes = [76, 79, 83]; // E5 G5 B5 arpeggio
+      for (var i = 0; i < notes.length; i++) {
+        celesta(notes[i], actx.currentTime + i * 0.07, 0.18, 0.6, sfxGain);
+      }
+    }
+
+    // ---------- Difficulty ramp (scales with score) ----------
+    function currentSpeed()   { return SPEED + Math.min(score * 3, 110); }
+    function currentGap()     { return PIPE_GAP - Math.min(score * 1.5, 46); }
+    function currentSpacing() { return PIPE_SPACING - Math.min(score * 1.2, 40); }
+
     function reset() {
       birdY = H * 0.45; birdVY = 0; birdRot = 0;
       pipes = []; score = 0;
@@ -327,6 +510,7 @@
 
     function die() {
       state = 'over';
+      dieSfx();
       overAt = performance.now();
       if (score > best) {
         best = score;
@@ -338,10 +522,15 @@
       if (state === 'ready') {
         state = 'play';
         birdVY = FLAP_VY;
+        flapSfx();
       } else if (state === 'play') {
         birdVY = FLAP_VY;
+        flapSfx();
       } else if (state === 'over') {
-        if (performance.now() - overAt > 450) reset();
+        if (performance.now() - overAt > 450) {
+          reset();
+          restartSfx();
+        }
       }
     }
 
@@ -349,23 +538,29 @@
     window.addEventListener('keydown', function (e) {
       if (e.code === 'Space') {
         e.preventDefault();
-        if (!e.repeat) flap();
+        if (!e.repeat) {
+          ensureAudio();
+          flap();
+        }
       }
     });
     canvas.addEventListener('pointerdown', function (e) {
       e.preventDefault();
+      ensureAudio();
       flap();
     });
 
     function spawnPipes() {
-      var lastX = pipes.length ? pipes[pipes.length - 1].x : W + 40 - PIPE_SPACING;
+      var lastX = pipes.length ? pipes[pipes.length - 1].x : W + 40 - currentSpacing();
       while (lastX < W + 40) {
-        lastX += PIPE_SPACING;
-        var min = 80 + PIPE_GAP / 2;
-        var max = FLOOR_Y - 80 - PIPE_GAP / 2;
+        lastX += currentSpacing();
+        var gap = currentGap();
+        var min = 80 + gap / 2;
+        var max = FLOOR_Y - 80 - gap / 2;
         pipes.push({
           x: lastX,
           gapY: min + Math.random() * (max - min),
+          gap: gap,
           color: PIPE_COLORS[pipes.length % PIPE_COLORS.length],
           scored: false
         });
@@ -381,6 +576,8 @@
 
     function update(dt) {
       elapsed += dt;
+      if (state === 'play') groundOff += currentSpeed() * dt;
+      else if (state === 'ready') groundOff += SPEED * 0.4 * dt;
 
       for (var i = 0; i < specks.length; i++) {
         var s = specks[i];
@@ -413,10 +610,11 @@
       spawnPipes();
       for (var j = pipes.length - 1; j >= 0; j--) {
         var p = pipes[j];
-        p.x -= SPEED * dt;
+        p.x -= currentSpeed() * dt;
         if (!p.scored && p.x + PIPE_W < BIRD_X - BIRD_R) {
           p.scored = true;
           score++;
+          scoreSfx();
         }
         if (p.x < -PIPE_W - 20) pipes.splice(j, 1);
       }
@@ -425,8 +623,8 @@
       if (birdY + BIRD_R >= FLOOR_Y) { birdY = FLOOR_Y - BIRD_SIZE / 2; die(); return; }
       for (var k = 0; k < pipes.length; k++) {
         var q = pipes[k];
-        var topH = q.gapY - PIPE_GAP / 2;
-        var botY = q.gapY + PIPE_GAP / 2;
+        var topH = q.gapY - q.gap / 2;
+        var botY = q.gapY + q.gap / 2;
         if (circleRectHit(BIRD_X, birdY, BIRD_R, q.x, -10, PIPE_W, topH + 10) ||
             circleRectHit(BIRD_X, birdY, BIRD_R, q.x, botY, PIPE_W, FLOOR_Y - botY)) {
           die();
@@ -471,8 +669,8 @@
     function drawPipes() {
       for (var i = 0; i < pipes.length; i++) {
         var p = pipes[i];
-        var topH = p.gapY - PIPE_GAP / 2;
-        var botY = p.gapY + PIPE_GAP / 2;
+        var topH = p.gapY - p.gap / 2;
+        var botY = p.gapY + p.gap / 2;
 
         ctx.save();
         ctx.shadowColor = p.color;
@@ -569,7 +767,7 @@
 
       // moving ticks for a sense of speed
       ctx.fillStyle = 'rgba(174, 180, 185, 0.22)';
-      var offset = (elapsed * (state === 'play' ? SPEED : SPEED * 0.4)) % 34;
+      var offset = groundOff % 34;
       for (var x = -offset; x < W; x += 34) {
         ctx.fillRect(x, FLOOR_Y + 18, 16, 3);
       }
@@ -643,6 +841,64 @@
       drawBird();
       drawHUD();
     }
+
+    // ---------- Mute button ----------
+    var muteBtn = document.getElementById('mute');
+    var onPaths = muteBtn.querySelectorAll('.ic-on');
+    var offPath = muteBtn.querySelector('.ic-off');
+    function renderMute() {
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+      for (var i = 0; i < onPaths.length; i++) onPaths[i].style.display = muted ? 'none' : '';
+      offPath.style.display = muted ? '' : 'none';
+    }
+    muteBtn.addEventListener('click', function () {
+      muted = !muted;
+      try { localStorage.setItem('nv-flappy-muted', muted ? '1' : '0'); } catch (e) {}
+      ensureAudio();
+      if (master) master.gain.setTargetAtTime(muted ? 0 : 1, actx.currentTime, 0.02);
+      renderMute();
+    });
+    renderMute();
+
+    // ---------- Fullscreen button ----------
+    var fsBtn = document.getElementById('fs');
+    var gameCard = document.querySelector('.game-card');
+    var fsEx = fsBtn.querySelector('.fs-ex');
+    var fsIn = fsBtn.querySelector('.fs-in');
+    function fsActive() {
+      return document.fullscreenElement === gameCard || gameCard.classList.contains('fs-fallback');
+    }
+    function renderFs() {
+      var on = fsActive();
+      fsBtn.setAttribute('aria-pressed', String(on));
+      fsBtn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Enter fullscreen');
+      fsEx.style.display = on ? 'none' : '';
+      fsIn.style.display = on ? '' : 'none';
+    }
+    fsBtn.addEventListener('click', function () {
+      if (fsActive()) {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else gameCard.classList.remove('fs-fallback');
+        renderFs();
+      } else if (gameCard.requestFullscreen) {
+        gameCard.requestFullscreen().catch(function () {
+          gameCard.classList.add('fs-fallback');
+          renderFs();
+        });
+      } else {
+        // iOS Safari has no element Fullscreen API — fixed-position fallback
+        gameCard.classList.add('fs-fallback');
+        renderFs();
+      }
+    });
+    document.addEventListener('fullscreenchange', renderFs);
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && gameCard.classList.contains('fs-fallback')) {
+        gameCard.classList.remove('fs-fallback');
+        renderFs();
+      }
+    });
 
     var last = performance.now();
     function frame(now) {
